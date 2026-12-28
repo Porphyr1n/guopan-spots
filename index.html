@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>果盘速查｜挂机果盘点位</title>
+<style>
+  :root{
+    --bg:#14161d;
+    --surface:#1d2029;
+    --line:#2b2f3d;
+    --ink:#f2efe4;
+    --dim:#9aa0b4;
+    --cheese:#ffc93c;
+    --crack:#ff6b57;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",sans-serif;
+    font-size:17px;
+    line-height:1.55;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 40px}
+  header{padding:22px 0 10px}
+  header h1{margin:0;font-size:27px;font-weight:900;letter-spacing:.02em}
+  header .sub{margin:4px 0 0;color:var(--dim);font-size:14px}
+  .mechcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:12px 0 18px}
+  .mechcard p{margin:6px 0;font-size:15px;color:var(--ink)}
+  .mechcard p:first-child{margin-top:0}
+  .mechcard p:last-child{margin-bottom:0}
+  .mechcard b{font-weight:700}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cheese);margin-right:8px;vertical-align:2px}
+  .crack{width:28px;height:13px;color:var(--crack);flex:none}
+  nav#chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav#chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;min-height:44px;padding:9px 17px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);color:var(--ink);
+    font-size:16px;font-family:inherit;cursor:pointer;
+  }
+  .chip.on{background:var(--cheese);border-color:var(--cheese);color:#14161d;font-weight:700}
+  .maphead{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 4px}
+  .maphead h2{margin:0;font-size:30px;font-weight:900}
+  .maphead .count{color:var(--dim);font-size:14px}
+  .wall{margin-top:18px}
+  .wallname{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:19px;font-weight:700}
+  .spot{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+  .spot p{margin:0;font-size:17px}
+  .spot p + p{margin-top:8px}
+  .spot .tip{color:var(--dim);font-size:15px}
+  .spot img{display:block;width:100%;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
+  .spot .delrow{display:flex;justify-content:flex-end;margin-top:8px}
+  .spot .del{background:none;border:none;color:#5d6275;font-size:14px;font-family:inherit;padding:4px 8px;cursor:pointer}
+  .empty{border:1px dashed var(--line);border-radius:12px;padding:22px 18px;color:var(--dim);margin-top:14px}
+  .empty p{margin:0;font-size:16px}
+  .empty code,.helpline code{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+  .helpline{color:var(--dim);font-size:14px;margin:10px 0 0}
+  .btn{
+    display:block;width:100%;min-height:48px;padding:12px 16px;margin-bottom:10px;
+    border-radius:12px;background:var(--surface);border:1px solid var(--line);
+    color:var(--ink);font-size:16px;text-align:center;text-decoration:none;font-family:inherit;cursor:pointer;
+  }
+  .btn.primary{color:#14161d;background:var(--cheese);border-color:var(--cheese);font-weight:700}
+  .learn{margin-top:26px}
+  .learn h3{margin:0 0 10px;font-size:15px;color:var(--dim);font-weight:500}
+  #recform{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+  #recform input,#recform textarea{
+    display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    color:var(--ink);font-family:inherit;font-size:16px;padding:11px 12px;margin-bottom:10px;
+  }
+  #recform textarea{min-height:84px;resize:vertical}
+  #recform .row{display:flex;gap:10px;margin-bottom:0}
+  #recform .row .btn{margin-bottom:0;flex:1}
+  .rowbtns{display:flex;gap:10px}
+  .rowbtns .btn{flex:1;margin-bottom:0}
+  footer{margin-top:30px}
+  details{border-top:1px solid var(--line);padding-top:14px;margin-bottom:12px}
+  summary{cursor:pointer;color:var(--dim);font-size:15px}
+  details[open] summary{margin-bottom:8px}
+  details p{color:var(--dim);font-size:15px;margin:6px 0}
+  details code{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+  #io{
+    display:block;width:100%;min-height:96px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    color:var(--ink);font-family:inherit;font-size:14px;padding:10px 12px;margin:8px 0;
+  }
+  .src{color:#5d6275;font-size:13px;margin:16px 0 0}
+  a{color:var(--cheese)}
+  :focus-visible{outline:2px solid var(--cheese);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>果盘速查</h1>
+    <p class="sub">猫和老鼠手游｜墙缝期挂机果盘点位</p>
+  </header>
+
+  <section class="mechcard">
+    <p><span class="dot"></span><b>果盘</b>是地图上的固定道具，连续点击就能连发水果，是砸墙缝的主力弹药。</p>
+    <p><svg class="crack" viewBox="0 0 32 14" aria-hidden="true"><path d="M1 8h7l4-5 4 9 5-8 4 6h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>挂机果盘</b>：墙缝出现后站上图的固定点位，蓄力隔大半个地图命中墙缝，站定自动出手，所以叫“挂机”。</p>
+    <p><span class="dot"></span><b>什么时候用</b>：墙缝期（5块奶酪推完）被猫守墙缝、正面砸不动时，远距离破墙翻盘。</p>
+  </section>
+
+  <nav id="chips" aria-label="选择地图"></nav>
+  <main id="panel"></main>
+
+  <footer>
+    <details>
+      <summary>备份 / 换设备 / 导入</summary>
+      <p>你记的点位保存在当前浏览器的本地存储里。换设备、换浏览器或清理浏览器数据之前，先在这里导出，把内容发给自己（微信文件传输助手就行）。也可以把导出内容发给我，我帮你固化进页面。</p>
+      <textarea id="io" placeholder="点「导出全部数据」后内容显示在这里；要导入就把数据粘进来，再点「导入」"></textarea>
+      <div class="rowbtns">
+        <button class="btn" id="bexport">导出全部数据</button>
+        <button class="btn" id="bimport">导入</button>
+      </div>
+    </details>
+    <details>
+      <summary>怎么放点位截图</summary>
+      <p>把截图放进对应地图的文件夹，比如 <code>images/经典之家/墙缝A.jpg</code>，然后把文件名和站位描述发给我，我来接线。平时记点位不用管图片，文字够用。</p>
+    </details>
+    <p class="src">点位与截图整理自语雀公开文档《果盘点位》与 B站「果盘点位教学」系列等（2026-12）。截图版权归原作者，仅供自用；要分享请换自己截的图。</p>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+ "maps": [
+  {
+   "id": "经典之家",
+   "name": "经典之家",
+   "links": [
+    {
+     "label": "图文帖：果盘点位教学·经典之家篇（233乐园）",
+     "url": "https://www.233leyuan.com/post-detail/1990277955367397869"
+    }
+   ],
+   "spots": [
+    {
+     "wall": "经典之家Ⅰ",
+     "stand": "阁楼",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946374457-f9a14264-3dc4-4cc4-bac8-262f2e8d12f7.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946354580-0ff656f6-529e-4404-a2ff-4ef232d1088b.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅰ",
+     "stand": "客厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946290765-71c6c244-0f98-4d75-8076-48dbee6fed9b.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946273589-3563c479-25cc-4ffa-a6c6-b071f3161a80.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅰ",
+     "stand": "卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946256439-df569c64-8274-45d3-93a1-07d435796b1d.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946238733-14f47df1-2163-4423-a524-5392d088a7ac.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅰ",
+     "stand": "厨房",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946209632-ddbd4333-c90a-4531-91e5-abd88a1aa131.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅰ",
+     "stand": "杂物间",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1780153003137-8a0f9748-ebde-4647-ae5e-1ff71a48a8b7.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946161017-852c3656-f2c4-4324-9f89-9c46bcf61061.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅱ",
+     "stand": "阁楼",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946143648-f1d35af5-8b57-418a-9685-8da76104e589.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅱ",
+     "stand": "客厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946128588-5bcf765d-c6e7-4620-a544-8a26601c9817.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946113021-22158e1c-c0a2-4314-b8b1-0a3c0fd82f1d.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅱ",
+     "stand": "卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945566154-efcdb934-f214-4f41-8a4e-de12bafa215e.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945539891-1ada98e6-8a69-4762-b82a-ce192de104c9.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅱ",
+     "stand": "厨房",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945523815-c79560ae-6bed-4e38-bc8b-e3d77ac50334.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅱ",
+     "stand": "杂物间",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945431906-d26f97ee-138c-4348-b4ac-9be789930569.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945412831-a2f479f2-4ce0-4919-a664-19d98e57cc7b.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945392551-c39a9e9c-26da-42b5-a94a-8ea155b55ca8.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅲ",
+     "stand": "阁楼",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945342122-dc684f16-e524-434c-87af-3fec1b49ba3f.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945324454-d8555e36-8556-4463-b5fc-d1a78c36c51c.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅲ",
+     "stand": "客厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945308773-c55c43c0-006b-49b4-a551-e8d41740ed80.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945291634-e318292d-d696-4d07-bec2-0d5177285264.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅲ",
+     "stand": "卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945273697-27d5cd7b-4424-4e6f-8a3c-0323251c2e03.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945242407-42d8fcda-527a-41a8-b79b-3baaaab95806.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅲ",
+     "stand": "厨房",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945202771-242fd300-b667-4e6b-8f8a-e044323b4604.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅲ",
+     "stand": "杂物间",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945186647-c9c12e6d-80a3-497e-9e76-4fd7a8db7148.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945169363-2e387591-b112-4dbb-a2f4-21923f97ca37.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945151394-dab2c750-f0d7-462b-bfba-f290775de7ea.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945132918-eb02cbb1-7c83-41ed-a1b7-7e0e70547769.png"
+     ]
+    },
+    {
+     "wall": "经典之家Ⅰ",
+     "stand": "地下室 · 左侧",
+     "imgs": [
+      "images/经典之家/dxs-1.jpg"
+     ],
+     "tip": "来自B站实战视频，房间名对照小地图；画面中白色方框/红圈是UP主标出的可用果盘位置（视频 1:45）"
+    },
+    {
+     "wall": "经典之家Ⅰ",
+     "stand": "地下室 · 右侧",
+     "imgs": [
+      "images/经典之家/dxs-2.jpg"
+     ],
+     "tip": "来自B站实战视频，房间名对照小地图；画面中白色方框/红圈是UP主标出的可用果盘位置（视频 1:47）"
+    },
+    {
+     "wall": "经典之家Ⅱ",
+     "stand": "地下室 · 右侧",
+     "imgs": [
+      "images/经典之家/dxs-3.jpg"
+     ],
+     "tip": "来自B站实战视频，房间名对照小地图；画面中白色方框/红圈是UP主标出的可用果盘位置（视频 2:20）"
+    },
+    {
+     "wall": "经典之家Ⅱ",
+     "stand": "地下室 · 左侧",
+     "imgs": [
+      "images/经典之家/dxs-4.jpg"
+     ],
+     "tip": "UP主：这里不会被挖到，只推荐这一个（视频 2:24）"
+    },
+    {
+     "wall": "经典之家Ⅲ",
+     "stand": "地下室 · 中间",
+     "imgs": [
+      "images/经典之家/dxs-5.jpg"
+     ],
+     "tip": "来自B站实战视频，房间名对照小地图；画面中白色方框/红圈是UP主标出的可用果盘位置（视频 3:00）"
+    },
+    {
+     "wall": "经典之家Ⅲ",
+     "stand": "地下室 · 右侧",
+     "imgs": [
+      "images/经典之家/dxs-6.jpg"
+     ],
+     "tip": "来自B站实战视频，房间名对照小地图；画面中白色方框/红圈是UP主标出的可用果盘位置（视频 3:10）"
+    }
+   ]
+  },
+  {
+   "id": "雪夜古堡",
+   "name": "雪夜古堡",
+   "links": [],
+   "spots": [
+    {
+     "wall": "雪夜古堡Ⅰ",
+     "stand": "卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945118033-123ee09d-1a13-4a81-8405-e53d0aec137c.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945103581-c0709c87-f504-4c89-a555-433c255d7e95.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945084804-384c231c-0bdb-4371-9dfa-d8c8942ade2b.png"
+     ]
+    },
+    {
+     "wall": "雪夜古堡Ⅰ",
+     "stand": "餐厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944229274-11093126-3119-4ca9-8138-5e724c517aee.png"
+     ]
+    },
+    {
+     "wall": "雪夜古堡Ⅰ",
+     "stand": "庭院",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945021785-77cefcc4-ec0e-4710-970e-cd2628a7cbbe.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778945006595-c3d9eb64-76d7-4f91-9867-662c7b18650b.png"
+     ]
+    },
+    {
+     "wall": "雪夜古堡Ⅱ",
+     "stand": "卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944972481-073e68fa-9626-4ba8-be68-1414719e5674.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1794590688358-9ac58af3-b6bb-4435-beb7-edabfcb8b69f.png"
+     ]
+    },
+    {
+     "wall": "雪夜古堡Ⅱ",
+     "stand": "庭院",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944943998-ea5c8604-5bfe-4756-a998-b5cb322c232a.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944911219-299b7720-47d0-44c8-bb72-2469c1e725e6.png"
+     ],
+     "tip": "注意：需要在墙缝上卡一个叉子"
+    },
+    {
+     "wall": "雪夜古堡Ⅲ",
+     "stand": "左 · 卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944315015-6c42cbc6-b311-4491-b97e-df58be13e044.png"
+     ]
+    },
+    {
+     "wall": "雪夜古堡Ⅲ",
+     "stand": "左 · 餐厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944229274-11093126-3119-4ca9-8138-5e724c517aee.png"
+     ]
+    },
+    {
+     "wall": "雪夜古堡Ⅲ",
+     "stand": "右 · 卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944270568-c37ebeb2-f061-4c5a-8795-913beb0d93e2.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944252296-decc56b5-30e8-4ea6-a0d0-311f021d125a.png"
+     ]
+    },
+    {
+     "wall": "雪夜古堡Ⅲ",
+     "stand": "右 · 餐厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944229274-11093126-3119-4ca9-8138-5e724c517aee.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "夏日游轮",
+   "name": "夏日游轮",
+   "links": [
+    {
+     "label": "地图全貌+道具分布图（TapTap）",
+     "url": "https://www.taptap.cn/moment/15230809657049856"
+    }
+   ],
+   "spots": [
+    {
+     "wall": "夏日游轮Ⅰ",
+     "stand": "电影院",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944198924-85ef858d-07bf-4112-bbd4-caa01aec4fc1.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944174914-09193a29-5a49-45d4-9e69-58dc767238ed.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅰ",
+     "stand": "甲板",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944154703-b652f387-9783-48ce-8be2-0c2a729b192a.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅰ",
+     "stand": "码头",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944098468-162c73d7-1117-4837-90af-f20eeb57768c.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅱ",
+     "stand": "甲板",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944080219-f4f23632-cd18-41d4-b840-9d8c53071593.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅱ",
+     "stand": "厨房",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778944062390-2c12d937-91ed-4cc0-ae7e-e79f28d85746.png"
+     ],
+     "tip": "注意：需要在墙缝上卡一个叉子"
+    },
+    {
+     "wall": "夏日游轮Ⅱ",
+     "stand": "锅炉舱",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943918457-effc4d29-cbb5-40d7-b198-5cf1d23356ce.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943899626-af35c96a-e712-499e-90ff-ea680f61db6b.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅲ",
+     "stand": "电影院",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1794590486080-f94e225e-f451-4a0d-982b-abad3179036a.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943878794-d686133f-2370-446b-a230-fe595f538dfc.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅲ",
+     "stand": "甲板二",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943854464-09203196-cffc-4bc8-967c-d8bfd16c53ca.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅲ",
+     "stand": "甲板一",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1794590299682-a9a20253-cc77-4502-9162-983eb0fc1afd.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943836202-520f716e-211d-4635-b79e-6c2736ec356d.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅲ",
+     "stand": "餐厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943817417-45fe9274-0758-414e-9086-178630c0050f.png"
+     ]
+    },
+    {
+     "wall": "夏日游轮Ⅱ",
+     "stand": "客舱",
+     "imgs": [
+      "images/夏日游轮/yk-1.jpg"
+     ],
+     "tip": "来自B站实战视频，房间名对照小地图；画面中白色方框/红圈是UP主标出的可用果盘位置（视频 5:01）"
+    }
+   ]
+  },
+  {
+   "id": "游乐场",
+   "name": "游乐场",
+   "links": [],
+   "spots": [
+    {
+     "wall": "游乐场",
+     "stand": "女巫城堡",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1776014960838-85685f45-97cb-481f-809d-a4dc201426c0.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778940742000-418bfebd-4ce9-4f95-8165-8b881c3bd29b.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778940710602-bf48a86f-a585-4d6d-ae1f-af246585381c.png"
+     ]
+    },
+    {
+     "wall": "游乐场",
+     "stand": "过山车",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778938886487-9cd0d857-df3d-44ea-b666-0ff30d4a0e34.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778938984911-2178e14d-3712-439a-bd62-ea0ea12a717a.png"
+     ]
+    },
+    {
+     "wall": "游乐场",
+     "stand": "水城",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939018488-0140b90f-1db8-47b3-be13-917241d1231b.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "森林牧场",
+   "name": "森林牧场",
+   "links": [],
+   "spots": [
+    {
+     "wall": "森林牧场",
+     "stand": "牛棚",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939057535-a1581f77-1c98-449c-929e-24f84500db7d.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939087201-ba7c7a86-9fca-4cc3-a4cc-d571586094c7.png"
+     ]
+    },
+    {
+     "wall": "森林牧场",
+     "stand": "主人房",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939123319-12241cbf-ef36-4df4-ad53-d8c432c8e10d.png"
+     ]
+    },
+    {
+     "wall": "森林牧场",
+     "stand": "森林",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939143452-c26ef252-4fce-44b0-9b8e-b7b4f1691982.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "太空堡垒",
+   "name": "太空堡垒",
+   "links": [],
+   "spots": [
+    {
+     "wall": "太空堡垒Ⅰ",
+     "stand": "领航厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941948239-906ffd45-980b-42fc-9731-55c5940a999d.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅰ",
+     "stand": "科研仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943766916-494b4b0e-ad86-464c-802e-b8733b4a8d40.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943453851-b9995476-e6fc-4c4f-b7bd-d4b6ff580ffb.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅰ",
+     "stand": "武器仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943437669-dd979278-c6ed-4b0a-8776-ab6aeb0dd2f7.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅰ",
+     "stand": "维修仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943378506-6d4a5509-f3f2-47f8-915d-2fd52b6570ac.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943361823-df8f66a7-a448-4abe-934f-b8b274926b9a.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅰ",
+     "stand": "走廊",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943336347-7294d94d-39c7-45a0-ab49-2a5f5c907292.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943318941-105fa3b2-f9c6-4ef5-8020-3b4a8dd03bca.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅱ",
+     "stand": "领航厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778943254868-bd093232-57ae-44fd-b332-3f1f29e43c15.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅱ",
+     "stand": "实验仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778942146998-7f931e7e-8124-436e-b9ab-a0346499568e.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778942119483-6a37366a-9542-44c5-aaeb-1330d01c3646.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅱ",
+     "stand": "值班室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778942074032-a2191114-6a75-4087-bb3e-8c433c281b6b.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅱ",
+     "stand": "走廊",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778942054402-54106fb1-bf3a-4f90-8baf-2f802381c19f.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778942017824-dfc43dca-cc47-4abf-92da-b1dc15f4830b.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅱ",
+     "stand": "休闲仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941986387-53e35fd5-251a-423b-a47d-0b7140cc50c2.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅲ",
+     "stand": "领航厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941948239-906ffd45-980b-42fc-9731-55c5940a999d.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅲ",
+     "stand": "科研仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941927082-e7d38d7f-9bc4-4d43-a2eb-b0c768e216c7.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941882461-8c1b6c77-79d5-49fd-9da3-973cbb87a7bc.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅲ",
+     "stand": "走廊",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941828253-a2ce327b-eb0e-4bc4-8f62-54a2d86bae82.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅲ",
+     "stand": "维修仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941853051-6e70770a-ee34-4189-ae0c-159fac628b85.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941787380-7ad0dbbb-da57-421f-9f26-4480dff184e6.png"
+     ]
+    },
+    {
+     "wall": "太空堡垒Ⅲ",
+     "stand": "实验仓",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947300590-45232a29-9510-4f9f-adcc-c366cd49f08d.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778941644294-2047f74e-e2b5-4a13-9dfc-5e10431a61a3.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "天宫",
+   "name": "天宫",
+   "links": [],
+   "spots": [
+    {
+     "wall": "天宫",
+     "stand": "玉清宫",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947142033-ed4a3ca9-9330-4d3d-b787-56b782fcf135.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947129449-5991533d-66a8-48a2-8f29-beecd7a0e82b.png"
+     ]
+    },
+    {
+     "wall": "天宫",
+     "stand": "凌霄殿",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947116399-5ef27147-dc55-4b63-9bb2-ae9c49ee9510.png"
+     ]
+    },
+    {
+     "wall": "天宫",
+     "stand": "兜率宫",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947092771-7e3628da-e1fc-4f55-a771-21f626d0890d.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778940179014-343670b2-a6fc-4cd2-ba51-aa71456b3d73.png"
+     ]
+    },
+    {
+     "wall": "天宫",
+     "stand": "蟠桃园",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778940201532-7a6ca834-93c1-420d-9ffb-d6e1903d2ace.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778946565582-dcc19821-8b9d-44a1-8906-25c22ad3b671.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947069614-24d34644-6237-4b98-aaf8-6cc6bc5eea7a.png"
+     ]
+    },
+    {
+     "wall": "天宫",
+     "stand": "广寒宫",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947056043-31bc7d9f-8951-4a4a-98d6-ed52d2771bfa.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "熊猫馆",
+   "name": "熊猫馆",
+   "links": [],
+   "spots": [
+    {
+     "wall": "熊猫馆",
+     "stand": "熊猫训练营",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947267449-9db0d367-e42e-4efa-abc3-b76dde9c1e29.png"
+     ]
+    },
+    {
+     "wall": "熊猫馆",
+     "stand": "熊猫家园",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939181850-0b48606d-eda4-44ee-ae6e-cdb0599c86a5.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939200773-88310f8e-b236-4d24-a2e0-68bccedacfd5.png"
+     ]
+    },
+    {
+     "wall": "熊猫馆",
+     "stand": "保护动物研究基地",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947249896-a991063c-f84a-40ac-8aca-a66f6091361a.png"
+     ]
+    },
+    {
+     "wall": "熊猫馆",
+     "stand": "熊猫谷",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947236783-cde3b00c-b1ac-468c-a6af-e09f316fdc02.png"
+     ]
+    },
+    {
+     "wall": "熊猫馆",
+     "stand": "科普体验馆",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947225057-5cccf0b9-d00a-4de1-919c-a40875326547.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947204922-185c0704-ace8-4b57-be8e-85d6862dcab7.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "御门酒店",
+   "name": "御门酒店",
+   "links": [],
+   "spots": [
+    {
+     "wall": "御门酒店",
+     "stand": "卧室",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939312131-bf627f62-6e20-4632-a606-ec542b698efb.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947192438-4d4a0002-a8c9-40ba-9145-f3d8e94cbe9f.png"
+     ]
+    },
+    {
+     "wall": "御门酒店",
+     "stand": "走廊",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1776013853885-02cd6335-80c3-4420-b28e-5a215e472e2e.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947176597-6c5f027c-4002-4095-9395-a8834e6896c1.png"
+     ]
+    },
+    {
+     "wall": "御门酒店",
+     "stand": "礼堂",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939389283-41bc8334-965b-4152-8a80-4e0e20df715e.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939406490-99fe723e-5d8a-460d-bb82-cea434bedcac.png"
+     ]
+    },
+    {
+     "wall": "御门酒店",
+     "stand": "大堂",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939425687-b16467c1-936a-4658-91cd-00dc64e2bacd.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778947159600-4590e383-35bf-4325-9bd6-b9a3e05fe38b.png"
+     ]
+    },
+    {
+     "wall": "御门酒店",
+     "stand": "休息厅",
+     "imgs": [
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939463721-e8db9130-9e9b-45ef-b729-66f88bb2baf1.png",
+      "https://cdn.nlark.com/yuque/0/2026/png/40680524/1778939484678-eaf79159-f9c7-4cf5-a591-825945f421f5.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "大都会",
+   "name": "大都会",
+   "links": [
+    {
+     "label": "视频：全图超远挂机果盘点位实战（大都会段 10:12 起）",
+     "url": "https://www.bilibili.com/video/BV1UaAuzAEjP/"
+    }
+   ],
+   "spots": [
+    {
+     "wall": "大都会",
+     "stand": "大厅 · 楼梯旁",
+     "imgs": [
+      "images/大都会/dd-1.jpg"
+     ],
+     "tip": "视频 10:16 处，房间名对照小地图（卧室/大厅/下水道）确认"
+    },
+    {
+     "wall": "大都会",
+     "stand": "大厅 · 下层圆桌旁",
+     "imgs": [
+      "images/大都会/dd-2.jpg"
+     ],
+     "tip": "视频 10:20 处"
+    },
+    {
+     "wall": "大都会",
+     "stand": "音乐厅 · 舞台前",
+     "imgs": [
+      "images/大都会/dd-3.jpg"
+     ],
+     "tip": "视频 10:26 处，红座椅剧场"
+    },
+    {
+     "wall": "大都会",
+     "stand": "卧室 · 粉窗帘沙发边",
+     "imgs": [
+      "images/大都会/dd-4.jpg"
+     ],
+     "tip": "视频 10:34 处"
+    },
+    {
+     "wall": "大都会",
+     "stand": "卧室 · 砖堆壁炉旁",
+     "imgs": [
+      "images/大都会/dd-5.jpg"
+     ],
+     "tip": "视频 10:40 处"
+    },
+    {
+     "wall": "大都会",
+     "stand": "博物馆外墙 · 参考视角",
+     "imgs": [
+      "images/大都会/dd-6.jpg"
+     ],
+     "tip": "UP主提示：往后退会被这里挡住，站位别退过这个参照物（视频 10:56）"
+    }
+   ]
+  }
+ ]
+};
+const $ = s => document.querySelector(s);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const crack = '<svg class="crack" viewBox="0 0 32 14" aria-hidden="true"><path d="M1 8h7l4-5 4 9 5-8 4 6h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+let current = null;
+try { current = localStorage.getItem('gp-map'); } catch (e) {}
+if (!DATA.maps.some(m => m.id === current)) current = DATA.maps[0].id;
+
+function loadLocal(id){
+  try { return JSON.parse(localStorage.getItem('gp-spots-' + id)) || []; }
+  catch (e) { return []; }
+}
+function saveLocal(id, arr){
+  try { localStorage.setItem('gp-spots-' + id, JSON.stringify(arr)); return true; }
+  catch (e) {
+    alert('这个浏览器不允许本地存储，记不了。把点位直接发给我，我来固化进页面。');
+    return false;
+  }
+}
+
+function renderChips(){
+  $('#chips').innerHTML = DATA.maps.map(m =>
+    `<button class="chip${m.id===current?' on':''}" data-id="${esc(m.id)}">${esc(m.name)}</button>`
+  ).join('');
+}
+
+function renderPanel(){
+  const m = DATA.maps.find(x => x.id === current);
+  const local = loadLocal(m.id);
+  const all = (m.spots || []).map(s => ({...s, mine:false})).concat(local.map(s => ({...s, mine:true})));
+
+  let walls = '';
+  if (all.length){
+    const groups = {};
+    all.forEach(s => { (groups[s.wall] = groups[s.wall] || []).push(s); });
+    walls = Object.entries(groups).map(([w, list]) => `
+      <section class="wall">
+        <h2 class="wallname">${crack}${esc(w)}</h2>
+        ${list.map(s => `
+          <div class="spot">
+            ${(s.imgs || (s.img ? [s.img] : [])).map(u => `<img src="${esc(u)}" referrerpolicy="no-referrer"${/^https?:/.test(u) ? ' loading="lazy"' : ''} alt="${esc(s.stand || w)}" onerror="this.remove()">`).join('')}
+            ${s.stand ? `<p>${esc(s.stand)}</p>` : ''}
+            ${s.tip ? `<p class="tip">${esc(s.tip)}</p>` : ''}
+            ${s.mine ? `<div class="delrow"><button class="del" data-del="${Number(s.ts)}">删除</button></div>` : ''}
+          </div>`).join('')}
+      </section>`).join('');
+  } else {
+    walls = `<div class="empty"><p>这张图还没有点位。以后学到一条就随手记一条，局内打开直接看，不用再翻视频。</p></div>`;
+  }
+
+  const knownWalls = [...new Set(all.map(s => s.wall))];
+  const links = (m.links || []).map(l =>
+    `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('');
+  const search = `https://search.bilibili.com/all?keyword=${encodeURIComponent('猫和老鼠 果盘点位 ' + m.name)}`;
+
+  $('#panel').innerHTML = `
+    <div class="maphead"><h2>${esc(m.name)}</h2><span class="count">${all.length ? all.length + ' 条点位' : '还没记'}</span></div>
+    ${walls}
+    <p class="helpline">有截图的话：放进 <code>images/${esc(m.id)}/</code> 文件夹，把文件名发给我接线。</p>
+    <div style="margin-top:14px">
+      <button class="btn primary" data-recshow>＋ 记一个点位</button>
+    </div>
+    <form id="recform" hidden>
+      <input id="f-wall" list="walllist" placeholder="哪个墙缝／位置，如：厨房门口" autocomplete="off" required>
+      <datalist id="walllist">${knownWalls.map(w => `<option value="${esc(w)}">`).join('')}</datalist>
+      <textarea id="f-stand" placeholder="站在哪、怎么砸、注意什么"></textarea>
+      <div class="row">
+        <button type="submit" class="btn primary">保存</button>
+        <button type="button" class="btn" data-reccancel>取消</button>
+      </div>
+    </form>
+    <div class="learn">
+      <h3>预习资料（学新点位用，局内别跳）</h3>
+      <a class="btn" href="${search}" target="_blank" rel="noopener">B站搜「果盘点位 ${esc(m.name)}」</a>
+      <a class="btn" href="https://www.yuque.com/u39315462/vz579z/ghsc1t9k7xf7b8v0?singleDoc" target="_blank" rel="noopener">图文合集：全地图果盘点位（语雀，本页点位来源）</a>
+      ${links}
+    </div>`;
+}
+
+document.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip){
+    current = chip.dataset.id;
+    try { localStorage.setItem('gp-map', current); } catch (err) {}
+    renderChips();
+    renderPanel();
+    return;
+  }
+  if (e.target.closest('[data-recshow]')){
+    $('#recform').hidden = false;
+    $('#f-wall').focus();
+    return;
+  }
+  if (e.target.closest('[data-reccancel]')){
+    $('#recform').hidden = true;
+    return;
+  }
+  const del = e.target.closest('[data-del]');
+  if (del){
+    const ts = Number(del.dataset.del);
+    if (confirm('删掉这条点位？')){
+      const arr = loadLocal(current).filter(s => Number(s.ts) !== ts);
+      saveLocal(current, arr);
+      renderPanel();
+    }
+  }
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'recform') return;
+  e.preventDefault();
+  const wall = $('#f-wall').value.trim();
+  const stand = $('#f-stand').value.trim();
+  if (!wall) { $('#f-wall').focus(); return; }
+  const arr = loadLocal(current);
+  arr.push({ wall, stand, ts: Date.now() });
+  if (saveLocal(current, arr)){
+    $('#recform').hidden = true;
+    renderPanel();
+  }
+});
+
+$('#bexport').addEventListener('click', () => {
+  const out = {};
+  DATA.maps.forEach(m => {
+    const arr = loadLocal(m.id);
+    if (arr.length) out[m.id] = arr;
+  });
+  const text = JSON.stringify(out, null, 2);
+  $('#io').value = text;
+  try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+});
+
+$('#bimport').addEventListener('click', () => {
+  let data;
+  try { data = JSON.parse($('#io').value); } catch (e) { alert('内容不是有效的备份数据'); return; }
+  let n = 0;
+  DATA.maps.forEach(m => {
+    if (Array.isArray(data[m.id])){
+      const old = loadLocal(m.id);
+      const ts = new Set(old.map(s => s.ts));
+      data[m.id].forEach(s => { if (!ts.has(s.ts)) { old.push(s); n++; } });
+      saveLocal(m.id, old);
+    }
+  });
+  alert('导入完成，新增 ' + n + ' 条');
+  renderPanel();
+});
+
+renderChips();
+renderPanel();
+</script>
+</body>
+</html>
