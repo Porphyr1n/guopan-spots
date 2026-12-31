@@ -126,10 +126,7 @@
   @media (hover:hover){ .card:hover{box-shadow:var(--shadow-lift);transform:translateY(-2px)} }
   .card .imgbox{position:relative;background:var(--surface-2)}
   .card img{width:100%;display:block;cursor:zoom-in}
-  .card .badge{
-    position:absolute;top:9px;right:9px;padding:2px 10px;border-radius:999px;
-    background:rgba(12,14,20,.66);color:#fff;font-size:12px;font-weight:600;
-  }
+  .card img.seq{border-top:1px solid var(--line)}
   .card figcaption{padding:9px 13px 11px;border-top:1px solid var(--line)}
   .card .stand{font-size:15px;font-weight:600;color:var(--ink)}
   .card .tip{font-size:13px;color:var(--dim);margin-top:2px}
@@ -230,17 +227,22 @@ function renderMain(){
       <img src="${esc(planSrc)}" referrerpolicy="no-referrer" alt="${esc(w.name)} 平面图" data-view="plan" onerror="this.closest('figure').remove()">
       <figcaption><b>${esc(m.name)}${m.walls.length > 1 ? ' · ' + esc(wallShort) : ''}</b> 平面图 · 点开放大</figcaption>
     </figure>` : '';
-  $('#spots').innerHTML = w.spots.length ? w.spots.map((s, i) => `
-    <figure class="card" data-idx="${i}">
+  let flat = [];
+  $('#spots').innerHTML = w.spots.length ? w.spots.map(s => {
+    const start = flat.length;
+    s.imgs.forEach(u => flat.push({src: u, label: s.stand}));
+    return `
+    <figure class="card" data-idx="${start}">
       <div class="imgbox">
-        <img src="${esc(s.imgs[0])}" referrerpolicy="no-referrer" alt="${esc(s.stand)}" loading="lazy" data-view="${i}">
-        ${s.imgs.length > 1 ? `<span class="badge">1/${s.imgs.length}</span>` : ''}
+        ${s.imgs.map((u, j) => `<img src="${esc(u)}" referrerpolicy="no-referrer" alt="${esc(s.stand)}" loading="lazy" ${j ? 'class="seq"' : ''} data-view="${start + j}">`).join('')}
       </div>
       <figcaption>
         <div class="stand">${esc(s.stand)}</div>
         ${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}
       </figcaption>
-    </figure>`).join('') : `<div class="empty">这个墙缝还没有收集到点位。平面图先看着熟悉地形，学到新点位随时告诉我补上。</div>`;
+    </figure>`;
+  }).join('') : `<div class="empty">这个墙缝还没有收集到点位。平面图先看着熟悉地形，学到新点位随时告诉我补上。</div>`;
+  window.__flat = flat;
 }
 
 let viewList = [], viewIdx = 0;
@@ -282,9 +284,7 @@ document.addEventListener('click', e => {
     if (view.dataset.view === 'plan'){
       openViewer([{src: view.src, label: mapById(curMap).name + ' · ' + w.name + ' 平面图'}], 0);
     } else {
-      const list = [];
-      w.spots.forEach(s => s.imgs.forEach(u => list.push({src: u, label: s.stand})));
-      openViewer(list, Number(view.dataset.view));
+      openViewer(window.__flat, Number(view.dataset.view));
     }
     return;
   }
